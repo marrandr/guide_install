@@ -46,7 +46,7 @@ REPO_DIR="$WORKSPACE_DIR/$REPO_NAME"
 info() { printf '\033[1;34m==>\033[0m %s\n' "$1"; }
 ok()   { printf '\033[1;32m[ok]\033[0m %s\n' "$1"; }
 
-mkdir -p "$GOINFRE" "$LOCAL" "$NVM_DIR" "$NPM_CACHE_DIR" "$PNPM_HOME" "$PNPM_STORE_DIR"
+mkdir -p "$GOINFRE" "$LOCAL" "$LOCAL/bin" "$NVM_DIR" "$NPM_CACHE_DIR" "$PNPM_HOME" "$PNPM_STORE_DIR"
 
 # ------------------------------------------------------------------------------
 # 1. NVM
