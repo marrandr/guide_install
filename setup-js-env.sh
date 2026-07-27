@@ -33,6 +33,15 @@ MARK_END="# <<< 42-js-env <<<"
 
 NVM_VERSION="v0.40.1"  # derniere version stable de nvm au moment de l'ecriture
 
+# ---- Workspace projet (Option B : le repo git vit dans goinfre) -------------
+# goinfre est efface a la deconnexion : le repo doit donc etre pousse sur
+# GitHub avant de quitter, et re-clone (ou "git pull") a la reconnexion.
+# Remplace REPO_URL par l'URL de clone de VoxFlip (HTTPS ou SSH).
+REPO_URL="REMPLACE_MOI_git_clone_url"
+WORKSPACE_DIR="$GOINFRE/workspace"
+REPO_NAME="ft_transcendence"   # nom du dossier local du repo
+REPO_DIR="$WORKSPACE_DIR/$REPO_NAME"
+
 # ---- Petits helpers ----------------------------------------------------------
 info() { printf '\033[1;34m==>\033[0m %s\n' "$1"; }
 ok()   { printf '\033[1;32m[ok]\033[0m %s\n' "$1"; }
@@ -112,6 +121,7 @@ if command -v pnpm >/dev/null 2>&1; then
     ok "pnpm deja installe : $(pnpm -v)"
 else
     info "pnpm absent, installation..."
+    mkdir -p "$NPM_GLOBAL_PREFIX/bin"  # corepack exige que ce dossier existe deja
     if command -v corepack >/dev/null 2>&1; then
         corepack enable --install-directory "$NPM_GLOBAL_PREFIX/bin" || true
         corepack prepare pnpm@latest --activate
@@ -142,13 +152,33 @@ else
         echo "[ -s \"\$NVM_DIR/nvm.sh\" ] && \\. \"\$NVM_DIR/nvm.sh\""
         echo "export PNPM_HOME=\"$PNPM_HOME\""
         echo "export PATH=\"$NPM_GLOBAL_PREFIX/bin:\$PNPM_HOME:\$PNPM_HOME/bin:\$PATH\""
+        echo "alias cdvox=\"cd $REPO_DIR\""
         echo "$MARK_END"
     } >> "$ZSHRC"
     ok "Bloc ajoute a $ZSHRC. Fais 'source ~/.zshrc' ou ouvre un nouveau terminal."
 fi
 
 # ------------------------------------------------------------------------------
-# 6. Recapitulatif
+# 7. Workspace projet dans goinfre (Option B)
+# ------------------------------------------------------------------------------
+info "Verification du workspace projet dans goinfre"
+mkdir -p "$WORKSPACE_DIR"
+
+if [ "$REPO_URL" = "REMPLACE_MOI_git_clone_url" ]; then
+    echo "  -> REPO_URL n'est pas configure (encore la valeur par defaut)."
+    echo "     Edite la variable REPO_URL en haut du script, ou clone manuellement :"
+    echo "     git clone <url> \"$REPO_DIR\""
+elif [ -d "$REPO_DIR/.git" ]; then
+    ok "Repo deja present dans $REPO_DIR"
+    echo "  -> Pense a faire 'git pull' pour recuperer les derniers changements."
+else
+    info "Repo absent de goinfre (normal apres reconnexion), clonage..."
+    git clone "$REPO_URL" "$REPO_DIR"
+    ok "Repo clone dans $REPO_DIR"
+fi
+
+# ------------------------------------------------------------------------------
+# 8. Recapitulatif
 # ------------------------------------------------------------------------------
 echo ""
 info "Recapitulatif"
@@ -164,5 +194,11 @@ echo "installes ici, car ce sont normalement des dependances de PROJET"
 echo "(package.json), pas des outils globaux. npm/pnpm les installeront"
 echo "automatiquement dans le cache goinfre configure ci-dessus des que tu"
 echo "feras 'npm install' / 'pnpm install' dans le repo VoxFlip."
+echo ""
+echo ""
+echo "IMPORTANT : goinfre est efface a la deconnexion. Avant de quitter le"
+echo "poste, pense a faire dans $REPO_DIR :"
+echo "  git add -A && git commit -m \"...\" && git push"
+echo "Sinon ton travail non pousse sera perdu."
 echo ""
 ok "Environnement JS pret."
