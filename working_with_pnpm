@@ -6,5 +6,6 @@ nvm use --lts
 nvm alias default 'lts/*'
 - Active corepack
 corepack --version
+corepack enable
 - Install pnpm
 corepack prepare pnpm@latest --activate
